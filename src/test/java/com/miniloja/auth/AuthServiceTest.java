@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 import com.miniloja.auth.dto.AuthResponse;
 import com.miniloja.auth.dto.LoginRequest;
 import com.miniloja.auth.dto.RegisterRequest;
-import com.miniloja.security.JwtService;
+import com.miniloja.auth.security.JwtService;
 import com.miniloja.shared.address.AddressMapper;
 import com.miniloja.shared.exception.ConflictException;
 import com.miniloja.shared.exception.UnauthorizedException;
