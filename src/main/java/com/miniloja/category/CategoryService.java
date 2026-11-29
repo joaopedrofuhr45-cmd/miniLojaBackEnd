@@ -2,6 +2,7 @@ package com.miniloja.category;
 
 import com.miniloja.category.dto.CategoryRequest;
 import com.miniloja.category.dto.CategoryResponse;
+import com.miniloja.category.mapper.CategoryMapper;
 import com.miniloja.common.exception.ConflictException;
 import com.miniloja.common.exception.NotFoundException;
 import com.miniloja.product.domain.ProductRepository;
@@ -16,6 +17,7 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final CategoryMapper categoryMapper;
 
     @Transactional(readOnly = true)
     public List<CategoryResponse> list() {
@@ -28,8 +30,8 @@ public class CategoryService {
         if (categoryRepository.existsByNameIgnoreCase(name)) {
             throw new ConflictException("Já existe uma categoria com esse nome");
         }
-        Category saved = categoryRepository.save(new Category(name));
-        return new CategoryResponse(saved.getId(), saved.getName(), 0L);
+        Category saved = categoryRepository.save(categoryMapper.toEntity(req));
+        return categoryMapper.toResponse(saved, 0L);
     }
 
     @Transactional

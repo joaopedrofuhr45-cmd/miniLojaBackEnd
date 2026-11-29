@@ -9,8 +9,4 @@ public record StoreInfoResponse(
         int maxInstallments,
         int returnDays
 ) {
-
-    public static StoreInfoResponse from(StoreProperties p) {
-        return new StoreInfoResponse(p.freeShippingThreshold(), p.shippingFee(), p.maxInstallments(), p.returnDays());
-    }
 }

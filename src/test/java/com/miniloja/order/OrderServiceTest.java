@@ -14,6 +14,7 @@ import com.miniloja.category.Category;
 import com.miniloja.common.dto.AddressDto;
 import com.miniloja.common.exception.BusinessException;
 import com.miniloja.common.exception.NotFoundException;
+import com.miniloja.common.mapper.AddressMapper;
 import com.miniloja.order.domain.Order;
 import com.miniloja.order.domain.OrderItem;
 import com.miniloja.order.domain.OrderRepository;
@@ -22,6 +23,7 @@ import com.miniloja.order.domain.PaymentMethod;
 import com.miniloja.order.dto.CreateOrderRequest;
 import com.miniloja.order.dto.CreateOrderRequest.ItemRequest;
 import com.miniloja.order.dto.OrderResponse;
+import com.miniloja.order.mapper.OrderMapper;
 import com.miniloja.payment.PaymentGateway;
 import com.miniloja.product.domain.Product;
 import com.miniloja.product.domain.ProductRepository;
@@ -52,12 +54,15 @@ class OrderServiceTest {
     // frete 15,00; grátis a partir de 199,00; 10x; 7 dias
     final StoreProperties store = new StoreProperties(new BigDecimal("15.00"), new BigDecimal("199.00"), 10, 7);
 
+    final AddressMapper addressMapper = new AddressMapper();
+
     OrderService service;
     User user;
 
     @BeforeEach
     void setUp() {
-        service = new OrderService(orderRepository, productRepository, userRepository, paymentGateway, store);
+        service = new OrderService(orderRepository, productRepository, userRepository, paymentGateway, store,
+                new OrderMapper(addressMapper), addressMapper);
         user = new User("João", "joao@email.com", "hash", Role.USER);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -206,7 +211,7 @@ class OrderServiceTest {
     private Order pedidoPendenteComItem(Long productId, int qty) {
         Product p = new Product("Produto", null, new BigDecimal("50.00"), null, 0, null, new Category("Cat"));
         setId(p, productId);
-        Order order = new Order(user, PaymentMethod.BOLETO, endereco().toEmbeddable());
+        Order order = new Order(user, PaymentMethod.BOLETO, addressMapper.toEntity(endereco()));
         order.addItem(new OrderItem(order, p, qty));
         order.setSubtotal(new BigDecimal("50.00").multiply(BigDecimal.valueOf(qty)));
         order.setShippingFee(BigDecimal.ZERO);
