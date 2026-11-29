@@ -8,8 +8,8 @@ import static com.miniloja.order.domain.OrderStatus.SHIPPED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.miniloja.common.Address;
-import com.miniloja.common.exception.BusinessException;
+import com.miniloja.shared.address.Address;
+import com.miniloja.shared.exception.BusinessException;
 import org.junit.jupiter.api.Test;
 
 class OrderStatusTest {

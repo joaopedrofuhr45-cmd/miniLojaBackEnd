@@ -1,10 +1,10 @@
 package com.miniloja.order;
 
-import com.miniloja.common.dto.PageResponse;
 import com.miniloja.order.domain.OrderStatus;
 import com.miniloja.order.dto.CreateOrderRequest;
 import com.miniloja.order.dto.OrderResponse;
 import com.miniloja.security.AuthenticatedUser;
+import com.miniloja.shared.web.PageResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;

@@ -1,7 +1,7 @@
 package com.miniloja.order.domain;
 
-import com.miniloja.common.Address;
-import com.miniloja.common.exception.BusinessException;
+import com.miniloja.shared.address.Address;
+import com.miniloja.shared.exception.BusinessException;
 import com.miniloja.user.domain.User;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

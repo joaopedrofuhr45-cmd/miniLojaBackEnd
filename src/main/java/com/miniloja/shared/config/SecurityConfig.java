@@ -1,8 +1,8 @@
-package com.miniloja.common.config;
+package com.miniloja.shared.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.miniloja.common.dto.ApiError;
 import com.miniloja.security.JwtAuthFilter;
+import com.miniloja.shared.web.ApiError;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

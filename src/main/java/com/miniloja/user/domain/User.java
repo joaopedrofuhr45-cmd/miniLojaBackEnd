@@ -1,6 +1,6 @@
 package com.miniloja.user.domain;
 
-import com.miniloja.common.Address;
+import com.miniloja.shared.address.Address;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;

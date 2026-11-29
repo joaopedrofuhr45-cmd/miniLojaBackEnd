@@ -1,8 +1,8 @@
 package com.miniloja.product;
 
-import com.miniloja.common.dto.PageResponse;
 import com.miniloja.product.dto.ProductRequest;
 import com.miniloja.product.dto.ProductResponse;
+import com.miniloja.shared.web.PageResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;

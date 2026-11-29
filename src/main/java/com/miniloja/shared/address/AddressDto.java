@@ -1,4 +1,4 @@
-package com.miniloja.common.dto;
+package com.miniloja.shared.address;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

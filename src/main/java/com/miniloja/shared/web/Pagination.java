@@ -1,4 +1,4 @@
-package com.miniloja.common;
+package com.miniloja.shared.web;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

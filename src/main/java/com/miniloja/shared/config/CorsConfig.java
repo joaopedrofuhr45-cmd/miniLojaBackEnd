@@ -1,4 +1,4 @@
-package com.miniloja.common.config;
+package com.miniloja.shared.config;
 
 import java.util.Arrays;
 import java.util.List;

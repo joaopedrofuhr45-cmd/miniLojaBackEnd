@@ -1,10 +1,10 @@
 package com.miniloja.order.mapper;
 
-import com.miniloja.common.mapper.AddressMapper;
 import com.miniloja.order.domain.Order;
 import com.miniloja.order.domain.OrderItem;
 import com.miniloja.order.dto.OrderResponse;
 import com.miniloja.order.dto.OrderResponse.ItemResponse;
+import com.miniloja.shared.address.AddressMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
