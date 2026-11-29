@@ -1,0 +1,9 @@
+# Só para desenvolvimento local. Em produção: SPRING_PROFILES_ACTIVE=prod e JWT_SECRET de verdade.
+spring:
+  flyway:
+    # além do schema, carrega produtos de exemplo
+    locations: classpath:db/migration,classpath:db/seed-dev
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-troque-em-producao-0123456789abcdef}

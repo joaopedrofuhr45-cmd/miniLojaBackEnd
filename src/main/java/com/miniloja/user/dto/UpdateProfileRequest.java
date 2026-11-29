@@ -1,0 +1,16 @@
+package com.miniloja.user.dto;
+
+import com.miniloja.common.dto.AddressDto;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record UpdateProfileRequest(
+        @NotBlank(message = "Nome é obrigatório")
+        @Size(max = 120, message = "Nome muito longo")
+        String name,
+
+        @Valid
+        AddressDto address     // opcional: null mantém o endereço atual
+) {
+}
