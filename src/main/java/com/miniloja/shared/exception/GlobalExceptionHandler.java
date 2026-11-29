@@ -1,6 +1,6 @@
-package com.miniloja.common.exception;
+package com.miniloja.shared.exception;
 
-import com.miniloja.common.dto.ApiError;
+import com.miniloja.shared.web.ApiError;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;

@@ -1,7 +1,5 @@
-package com.miniloja.common.mapper;
+package com.miniloja.shared.address;
 
-import com.miniloja.common.Address;
-import com.miniloja.common.dto.AddressDto;
 import org.springframework.stereotype.Component;
 
 @Component

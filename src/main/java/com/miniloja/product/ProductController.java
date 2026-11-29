@@ -1,7 +1,7 @@
 package com.miniloja.product;
 
-import com.miniloja.common.dto.PageResponse;
 import com.miniloja.product.dto.ProductResponse;
+import com.miniloja.shared.web.PageResponse;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

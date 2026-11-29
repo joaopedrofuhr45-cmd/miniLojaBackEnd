@@ -1,6 +1,6 @@
 package com.miniloja.user;
 
-import com.miniloja.common.exception.NotFoundException;
+import com.miniloja.shared.exception.NotFoundException;
 import com.miniloja.user.domain.User;
 import com.miniloja.user.domain.UserRepository;
 import com.miniloja.user.dto.ProfileResponse;

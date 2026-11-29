@@ -1,4 +1,4 @@
-package com.miniloja.common.exception;
+package com.miniloja.shared.exception;
 
 /** Credenciais inválidas → 401. */
 public class UnauthorizedException extends RuntimeException {

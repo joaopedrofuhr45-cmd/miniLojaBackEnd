@@ -1,6 +1,6 @@
 package com.miniloja.user.dto;
 
-import com.miniloja.common.dto.AddressDto;
+import com.miniloja.shared.address.AddressDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

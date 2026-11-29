@@ -1,10 +1,5 @@
 package com.miniloja.order;
 
-import com.miniloja.common.Pagination;
-import com.miniloja.common.dto.PageResponse;
-import com.miniloja.common.exception.BusinessException;
-import com.miniloja.common.exception.NotFoundException;
-import com.miniloja.common.mapper.AddressMapper;
 import com.miniloja.order.domain.Order;
 import com.miniloja.order.domain.OrderItem;
 import com.miniloja.order.domain.OrderRepository;
@@ -17,6 +12,11 @@ import com.miniloja.order.mapper.OrderMapper;
 import com.miniloja.payment.PaymentGateway;
 import com.miniloja.product.domain.Product;
 import com.miniloja.product.domain.ProductRepository;
+import com.miniloja.shared.address.AddressMapper;
+import com.miniloja.shared.exception.BusinessException;
+import com.miniloja.shared.exception.NotFoundException;
+import com.miniloja.shared.web.PageResponse;
+import com.miniloja.shared.web.Pagination;
 import com.miniloja.store.StoreProperties;
 import com.miniloja.user.domain.User;
 import com.miniloja.user.domain.UserRepository;

@@ -1,4 +1,4 @@
-package com.miniloja.common.dto;
+package com.miniloja.shared.web;
 
 import java.time.LocalDateTime;
 import java.util.List;

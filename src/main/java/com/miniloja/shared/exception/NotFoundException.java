@@ -1,4 +1,4 @@
-package com.miniloja.common.exception;
+package com.miniloja.shared.exception;
 
 /** Recurso não existe (ou não é do usuário) → 404. */
 public class NotFoundException extends RuntimeException {

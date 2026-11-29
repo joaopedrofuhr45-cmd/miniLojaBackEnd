@@ -1,4 +1,4 @@
-package com.miniloja.common;
+package com.miniloja.shared.address;
 
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;

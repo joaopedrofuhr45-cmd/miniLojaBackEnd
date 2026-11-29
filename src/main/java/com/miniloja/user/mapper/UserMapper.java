@@ -1,6 +1,6 @@
 package com.miniloja.user.mapper;
 
-import com.miniloja.common.mapper.AddressMapper;
+import com.miniloja.shared.address.AddressMapper;
 import com.miniloja.user.domain.User;
 import com.miniloja.user.dto.ProfileResponse;
 import com.miniloja.user.dto.UpdateProfileRequest;
