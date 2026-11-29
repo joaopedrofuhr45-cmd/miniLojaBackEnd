@@ -1,10 +1,10 @@
 package com.miniloja.order.dto;
 
 import com.miniloja.common.dto.AddressDto;
-import com.miniloja.order.Order;
-import com.miniloja.order.OrderItem;
-import com.miniloja.order.OrderStatus;
-import com.miniloja.order.PaymentMethod;
+import com.miniloja.order.domain.Order;
+import com.miniloja.order.domain.OrderItem;
+import com.miniloja.order.domain.OrderStatus;
+import com.miniloja.order.domain.PaymentMethod;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;

@@ -1,10 +1,12 @@
 package com.miniloja.order;
 
 import com.miniloja.common.dto.PageResponse;
+import com.miniloja.order.domain.OrderStatus;
 import com.miniloja.order.dto.OrderResponse;
 import com.miniloja.order.dto.OrderSummaryResponse;
 import com.miniloja.order.dto.UpdateStatusRequest;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,13 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/orders")
+@RequiredArgsConstructor
 public class AdminOrderController {
 
     private final OrderService orderService;
-
-    public AdminOrderController(OrderService orderService) {
-        this.orderService = orderService;
-    }
 
     @GetMapping
     public PageResponse<OrderResponse> list(@RequestParam(required = false) String search,

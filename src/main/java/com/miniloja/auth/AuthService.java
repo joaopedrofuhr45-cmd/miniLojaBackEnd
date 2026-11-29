@@ -6,26 +6,26 @@ import com.miniloja.auth.dto.RegisterRequest;
 import com.miniloja.common.exception.ConflictException;
 import com.miniloja.common.exception.UnauthorizedException;
 import com.miniloja.security.JwtService;
-import com.miniloja.user.Role;
-import com.miniloja.user.User;
-import com.miniloja.user.UserRepository;
+import com.miniloja.user.domain.Role;
+import com.miniloja.user.domain.User;
+import com.miniloja.user.domain.UserRepository;
 import com.miniloja.user.dto.UserResponse;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
-    }
+    /** Hash descartável, criado sob demanda (não é final, então fica fora do construtor do Lombok). */
+    private volatile String dummyHash;
 
     @Transactional
     public AuthResponse register(RegisterRequest req) {
@@ -40,13 +40,34 @@ public class AuthService {
         return toResponse(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest req) {
-        // mesma mensagem para e-mail inexistente e senha errada (não revela quais e-mails existem)
-        User user = userRepository.findByEmail(normalize(req.email()))
-                .filter(u -> passwordEncoder.matches(req.password(), u.getPasswordHash()))
-                .orElseThrow(() -> new UnauthorizedException("E-mail ou senha inválidos"));
+        Optional<User> found = userRepository.findByEmail(normalize(req.email()));
+
+        // e-mail inexistente também paga o custo do BCrypt (hash falso): o tempo de resposta não revela quem tem conta
+        String hash = found.map(User::getPasswordHash).orElseGet(this::dummyHash);
+        boolean passwordOk = passwordEncoder.matches(req.password(), hash);
+
+        // mesma mensagem para e-mail inexistente e senha errada
+        if (found.isEmpty() || !passwordOk) {
+            throw new UnauthorizedException("E-mail ou senha inválidos");
+        }
+
+        User user = found.get();
+        if (passwordEncoder.upgradeEncoding(user.getPasswordHash())) {
+            // hash antigo (custo menor): troca pelo atual aproveitando que a senha em texto está em mãos
+            user.setPasswordHash(passwordEncoder.encode(req.password()));
+        }
         return toResponse(user);
+    }
+
+    private String dummyHash() {
+        String hash = dummyHash;
+        if (hash == null) {
+            hash = passwordEncoder.encode("senha-falsa-so-para-gastar-tempo");
+            dummyHash = hash;
+        }
+        return hash;
     }
 
     private AuthResponse toResponse(User user) {

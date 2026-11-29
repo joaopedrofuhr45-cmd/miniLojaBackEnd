@@ -1,7 +1,7 @@
 package com.miniloja.order.dto;
 
 import com.miniloja.common.dto.AddressDto;
-import com.miniloja.order.PaymentMethod;
+import com.miniloja.order.domain.PaymentMethod;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;

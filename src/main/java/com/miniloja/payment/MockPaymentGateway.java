@@ -1,7 +1,7 @@
 package com.miniloja.payment;
 
-import com.miniloja.order.Order;
-import com.miniloja.order.PaymentMethod;
+import com.miniloja.order.domain.Order;
+import com.miniloja.order.domain.PaymentMethod;
 import org.springframework.stereotype.Component;
 
 /**

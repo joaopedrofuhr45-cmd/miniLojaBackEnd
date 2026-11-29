@@ -1,4 +1,4 @@
-package com.miniloja.order;
+package com.miniloja.order.domain;
 
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;

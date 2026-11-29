@@ -1,4 +1,4 @@
-package com.miniloja.product;
+package com.miniloja.product.domain;
 
 import java.math.BigDecimal;
 import org.springframework.data.jpa.domain.Specification;

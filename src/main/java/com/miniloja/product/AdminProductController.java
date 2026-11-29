@@ -4,6 +4,7 @@ import com.miniloja.common.dto.PageResponse;
 import com.miniloja.product.dto.ProductRequest;
 import com.miniloja.product.dto.ProductResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,13 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 /** Acesso só ADMIN: garantido em /api/admin/** no SecurityConfig. */
 @RestController
 @RequestMapping("/api/admin/products")
+@RequiredArgsConstructor
 public class AdminProductController {
 
     private final ProductService productService;
-
-    public AdminProductController(ProductService productService) {
-        this.productService = productService;
-    }
 
     @GetMapping
     public PageResponse<ProductResponse> list(

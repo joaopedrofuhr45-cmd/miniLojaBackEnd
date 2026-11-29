@@ -1,4 +1,4 @@
-package com.miniloja.product;
+package com.miniloja.product.domain;
 
 import com.miniloja.category.Category;
 import jakarta.persistence.Column;
@@ -12,7 +12,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -21,11 +23,12 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Table(name = "products")
 @Getter
 @Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Setter(lombok.AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     private Long id;
 
     @Column(nullable = false)
@@ -63,8 +66,6 @@ public class Product {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    protected Product() {
-    }
 
     public Product(String name, String description, BigDecimal price, BigDecimal originalPrice,
                    int stock, String imageUrl, Category category) {

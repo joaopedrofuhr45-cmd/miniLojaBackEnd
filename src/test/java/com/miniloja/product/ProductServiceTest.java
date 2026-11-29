@@ -11,6 +11,8 @@ import com.miniloja.category.Category;
 import com.miniloja.category.CategoryRepository;
 import com.miniloja.common.exception.BusinessException;
 import com.miniloja.common.exception.NotFoundException;
+import com.miniloja.product.domain.Product;
+import com.miniloja.product.domain.ProductRepository;
 import com.miniloja.product.dto.ProductRequest;
 import com.miniloja.product.dto.ProductResponse;
 import java.math.BigDecimal;

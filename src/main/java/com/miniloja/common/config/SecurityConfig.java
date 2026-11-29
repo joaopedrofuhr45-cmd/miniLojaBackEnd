@@ -1,7 +1,8 @@
-package com.miniloja.security;
+package com.miniloja.common.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.miniloja.common.dto.ApiError;
+import com.miniloja.security.JwtAuthFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,10 +21,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /** Custo do BCrypt (2^12 rounds). Hashes antigos com custo menor são regravados no próximo login. */
+    private static final int BCRYPT_STRENGTH = 12;
+
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, ObjectMapper mapper) throws Exception {
         return http
-                .csrf(csrf -> csrf.disable())                        // API stateless com Bearer token
+                .csrf(csrf -> csrf.disable())                        // seguro desligar: sem cookie de sessão, o token vai no header Authorization e o navegador não o envia sozinho
                 .cors(Customizer.withDefaults())                     // usa o CorsConfigurationSource bean
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
@@ -45,7 +49,7 @@ public class SecurityConfig {
 
     @Bean
     PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(BCRYPT_STRENGTH);
     }
 
     private static void write(HttpServletResponse res, ObjectMapper mapper, ApiError body) throws java.io.IOException {

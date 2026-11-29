@@ -1,10 +1,12 @@
 package com.miniloja.order;
 
 import com.miniloja.common.dto.PageResponse;
+import com.miniloja.order.domain.OrderStatus;
 import com.miniloja.order.dto.CreateOrderRequest;
 import com.miniloja.order.dto.OrderResponse;
 import com.miniloja.security.AuthenticatedUser;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,13 +22,10 @@ import org.springframework.web.bind.annotation.RestController;
 /** Pedidos do cliente logado. O userId SEMPRE vem do token, nunca de parâmetro. */
 @RestController
 @RequestMapping("/api/orders")
+@RequiredArgsConstructor
 public class OrderController {
 
     private final OrderService orderService;
-
-    public OrderController(OrderService orderService) {
-        this.orderService = orderService;
-    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

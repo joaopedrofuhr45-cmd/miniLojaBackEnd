@@ -6,10 +6,14 @@ import com.miniloja.common.Pagination;
 import com.miniloja.common.dto.PageResponse;
 import com.miniloja.common.exception.BusinessException;
 import com.miniloja.common.exception.NotFoundException;
+import com.miniloja.product.domain.Product;
+import com.miniloja.product.domain.ProductRepository;
+import com.miniloja.product.domain.ProductSpecs;
 import com.miniloja.product.dto.ProductRequest;
 import com.miniloja.product.dto.ProductResponse;
 import java.math.BigDecimal;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -17,15 +21,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
-
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
-        this.productRepository = productRepository;
-        this.categoryRepository = categoryRepository;
-    }
 
     // ---------- catálogo público (só produtos ativos) ----------
 

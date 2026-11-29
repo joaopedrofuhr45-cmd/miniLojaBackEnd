@@ -1,19 +1,19 @@
 package com.miniloja.user;
 
 import com.miniloja.common.exception.NotFoundException;
+import com.miniloja.user.domain.User;
+import com.miniloja.user.domain.UserRepository;
 import com.miniloja.user.dto.ProfileResponse;
 import com.miniloja.user.dto.UpdateProfileRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
-
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
 
     @Transactional(readOnly = true)
     public ProfileResponse me(Long userId) {

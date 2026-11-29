@@ -1,7 +1,10 @@
-package com.miniloja.common.model;
+package com.miniloja.common;
 
 import jakarta.persistence.Embeddable;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
@@ -11,6 +14,8 @@ import lombok.Setter;
 @Embeddable
 @Getter
 @Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class Address {
 
     private String zipCode;
@@ -20,18 +25,4 @@ public class Address {
     private String district;
     private String city;
     private String state;
-
-    protected Address() {
-    }
-
-    public Address(String zipCode, String street, String number, String complement,
-                   String district, String city, String state) {
-        this.zipCode = zipCode;
-        this.street = street;
-        this.number = number;
-        this.complement = complement;
-        this.district = district;
-        this.city = city;
-        this.state = state;
-    }
 }

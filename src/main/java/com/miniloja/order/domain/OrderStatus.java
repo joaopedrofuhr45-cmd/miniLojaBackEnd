@@ -1,4 +1,4 @@
-package com.miniloja.order;
+package com.miniloja.order.domain;
 
 import java.util.EnumSet;
 import java.util.Set;

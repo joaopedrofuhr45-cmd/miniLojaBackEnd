@@ -1,6 +1,6 @@
 package com.miniloja.security;
 
-import com.miniloja.user.Role;
+import com.miniloja.user.domain.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -13,9 +13,11 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-/** Gera e valida o JWT. Claims: {@code sub} (id do usuário), {@code role}, {@code exp}. */
+/** Gera e valida o JWT. Claims: {@code iss}, {@code sub} (id do usuário), {@code role}, {@code exp}. */
 @Service
 public class JwtService {
+
+    private static final String ISSUER = "miniloja";
 
     private final SecretKey key;
     private final long expirationMinutes;
@@ -30,6 +32,7 @@ public class JwtService {
     public String generateToken(Long userId, Role role) {
         Instant now = Instant.now();
         return Jwts.builder()
+                .issuer(ISSUER)
                 .subject(String.valueOf(userId))
                 .claim("role", role.name())
                 .issuedAt(Date.from(now))
@@ -46,6 +49,7 @@ public class JwtService {
     public AuthenticatedUser validate(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(key)
+                .requireIssuer(ISSUER)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

@@ -4,27 +4,34 @@ import com.miniloja.common.Pagination;
 import com.miniloja.common.dto.PageResponse;
 import com.miniloja.common.exception.BusinessException;
 import com.miniloja.common.exception.NotFoundException;
+import com.miniloja.order.domain.Order;
+import com.miniloja.order.domain.OrderItem;
+import com.miniloja.order.domain.OrderRepository;
+import com.miniloja.order.domain.OrderSpecs;
+import com.miniloja.order.domain.OrderStatus;
 import com.miniloja.order.dto.CreateOrderRequest;
 import com.miniloja.order.dto.OrderResponse;
 import com.miniloja.order.dto.OrderSummaryResponse;
 import com.miniloja.payment.PaymentGateway;
-import com.miniloja.product.Product;
-import com.miniloja.product.ProductRepository;
+import com.miniloja.product.domain.Product;
+import com.miniloja.product.domain.ProductRepository;
 import com.miniloja.store.StoreProperties;
-import com.miniloja.user.User;
-import com.miniloja.user.UserRepository;
+import com.miniloja.user.domain.User;
+import com.miniloja.user.domain.UserRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.TreeMap;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class OrderService {
 
     private final OrderRepository orderRepository;
@@ -32,15 +39,6 @@ public class OrderService {
     private final UserRepository userRepository;
     private final PaymentGateway paymentGateway;
     private final StoreProperties store;
-
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
-                        UserRepository userRepository, PaymentGateway paymentGateway, StoreProperties store) {
-        this.orderRepository = orderRepository;
-        this.productRepository = productRepository;
-        this.userRepository = userRepository;
-        this.paymentGateway = paymentGateway;
-        this.store = store;
-    }
 
     /**
      * Cria o pedido. Tudo numa transação: se qualquer item falhar (produto inativo, estoque insuficiente),

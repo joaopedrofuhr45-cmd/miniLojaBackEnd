@@ -1,4 +1,4 @@
-package com.miniloja.order;
+package com.miniloja.order.domain;
 
 public enum PaymentMethod {
     PIX,

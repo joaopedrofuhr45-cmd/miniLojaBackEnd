@@ -1,8 +1,8 @@
-package com.miniloja.order;
+package com.miniloja.order.domain;
 
+import com.miniloja.common.Address;
 import com.miniloja.common.exception.BusinessException;
-import com.miniloja.common.model.Address;
-import com.miniloja.user.User;
+import com.miniloja.user.domain.User;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -21,7 +21,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
@@ -30,11 +32,12 @@ import org.hibernate.annotations.CreationTimestamp;
 @Table(name = "orders")
 @Getter
 @Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Order {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Setter(lombok.AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -69,8 +72,6 @@ public class Order {
     @BatchSize(size = 50)   // listagens: carrega os itens de vários pedidos de uma vez (evita N+1)
     private List<OrderItem> items = new ArrayList<>();
 
-    protected Order() {
-    }
 
     public Order(User user, PaymentMethod paymentMethod, Address address) {
         this.user = user;

@@ -1,15 +1,15 @@
-package com.miniloja.order;
+package com.miniloja.order.domain;
 
-import static com.miniloja.order.OrderStatus.CANCELED;
-import static com.miniloja.order.OrderStatus.DELIVERED;
-import static com.miniloja.order.OrderStatus.PAID;
-import static com.miniloja.order.OrderStatus.PENDING;
-import static com.miniloja.order.OrderStatus.SHIPPED;
+import static com.miniloja.order.domain.OrderStatus.CANCELED;
+import static com.miniloja.order.domain.OrderStatus.DELIVERED;
+import static com.miniloja.order.domain.OrderStatus.PAID;
+import static com.miniloja.order.domain.OrderStatus.PENDING;
+import static com.miniloja.order.domain.OrderStatus.SHIPPED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.miniloja.common.Address;
 import com.miniloja.common.exception.BusinessException;
-import com.miniloja.common.model.Address;
 import org.junit.jupiter.api.Test;
 
 class OrderStatusTest {

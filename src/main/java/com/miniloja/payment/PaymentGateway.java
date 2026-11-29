@@ -1,6 +1,6 @@
 package com.miniloja.payment;
 
-import com.miniloja.order.Order;
+import com.miniloja.order.domain.Order;
 
 /** Porta de pagamento. Hoje só existe o mock; trocar por Mercado Pago/Stripe = nova implementação. */
 public interface PaymentGateway {

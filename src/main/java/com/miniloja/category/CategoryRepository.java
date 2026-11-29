@@ -17,7 +17,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     @Query("""
             select new com.miniloja.category.dto.CategoryResponse(c.id, c.name, count(p))
             from Category c
-            left join com.miniloja.product.Product p on p.category = c and p.active = true
+            left join com.miniloja.product.domain.Product p on p.category = c and p.active = true
             group by c.id, c.name
             order by c.name
             """)
@@ -26,7 +26,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     @Query("""
             select new com.miniloja.category.dto.CategoryResponse(c.id, c.name, count(p))
             from Category c
-            left join com.miniloja.product.Product p on p.category = c and p.active = true
+            left join com.miniloja.product.domain.Product p on p.category = c and p.active = true
             where c.id = :id
             group by c.id, c.name
             """)

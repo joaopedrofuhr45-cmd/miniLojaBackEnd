@@ -4,21 +4,18 @@ import com.miniloja.category.dto.CategoryRequest;
 import com.miniloja.category.dto.CategoryResponse;
 import com.miniloja.common.exception.ConflictException;
 import com.miniloja.common.exception.NotFoundException;
-import com.miniloja.product.ProductRepository;
+import com.miniloja.product.domain.ProductRepository;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
-
-    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository) {
-        this.categoryRepository = categoryRepository;
-        this.productRepository = productRepository;
-    }
 
     @Transactional(readOnly = true)
     public List<CategoryResponse> list() {

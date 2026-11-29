@@ -3,7 +3,7 @@ package com.miniloja.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.miniloja.user.Role;
+import com.miniloja.user.domain.Role;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.security.WeakKeyException;
 import org.junit.jupiter.api.Test;

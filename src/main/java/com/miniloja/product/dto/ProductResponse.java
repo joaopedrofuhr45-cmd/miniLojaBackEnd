@@ -1,6 +1,6 @@
 package com.miniloja.product.dto;
 
-import com.miniloja.product.Product;
+import com.miniloja.product.domain.Product;
 import java.math.BigDecimal;
 
 /** Bate com {@code Product} do front. {@code discountPercent} e {@code originalPrice} são null sem promoção. */

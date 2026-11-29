@@ -1,4 +1,4 @@
-package com.miniloja.user;
+package com.miniloja.user.domain;
 
 public enum Role {
     USER,
