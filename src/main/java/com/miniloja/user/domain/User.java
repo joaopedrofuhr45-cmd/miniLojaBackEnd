@@ -49,6 +49,10 @@ public class User {
     @NonNull
     private Role role;
 
+    /** "sub" da conta Google; null para quem nunca entrou com Google. */
+    @Column(name = "google_id", unique = true, length = 64)
+    private String googleId;
+
     /** Último endereço usado/salvo; null enquanto o usuário nunca informou um. */
     @Embedded
     private Address address;

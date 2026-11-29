@@ -19,6 +19,8 @@ app:
   jwt:
     secret: ${JWT_SECRET}             # >= 32 caracteres (256 bits). Nunca commitar o valor de produção.
     expiration-minutes: 120
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}   # Client ID "Web" do Google Cloud; vazio = login com Google desligado
   store:
     shipping-fee: 15.00
     free-shipping-threshold: 199.00

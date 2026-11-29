@@ -10,6 +10,9 @@ import static org.mockito.Mockito.when;
 import com.miniloja.auth.dto.AuthResponse;
 import com.miniloja.auth.dto.LoginRequest;
 import com.miniloja.auth.dto.RegisterRequest;
+import com.miniloja.auth.dto.GoogleLoginRequest;
+import com.miniloja.auth.dto.GoogleProfile;
+import com.miniloja.auth.security.GoogleTokenVerifier;
 import com.miniloja.auth.security.JwtService;
 import com.miniloja.shared.address.AddressMapper;
 import com.miniloja.shared.exception.ConflictException;
@@ -32,6 +35,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 class AuthServiceTest {
 
     @Mock UserRepository userRepository;
+    @Mock GoogleTokenVerifier googleTokenVerifier;
 
     final PasswordEncoder encoder = new BCryptPasswordEncoder();
     final JwtService jwtService = new JwtService("segredo-de-teste-com-mais-de-32-caracteres-ok", 60);
@@ -40,7 +44,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AuthService(userRepository, encoder, jwtService, new UserMapper(new AddressMapper()));
+        service = new AuthService(userRepository, encoder, jwtService, new UserMapper(new AddressMapper()), googleTokenVerifier);
     }
 
     @Test
@@ -102,5 +106,44 @@ class AuthServiceTest {
                 .isInstanceOf(UnauthorizedException.class).hasMessage("E-mail ou senha inválidos");
         assertThatThrownBy(() -> service.login(new LoginRequest("x@email.com", "qualquer")))
                 .isInstanceOf(UnauthorizedException.class).hasMessage("E-mail ou senha inválidos");
+    }
+
+    @Test
+    void googleCriaContaNovaComSenhaInutilizavel() {
+        when(googleTokenVerifier.verify("tok")).thenReturn(new GoogleProfile("sub-1", "Ana@Gmail.com", true, "Ana"));
+        when(userRepository.findByGoogleId("sub-1")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("ana@gmail.com")).thenReturn(Optional.empty());
+        when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+        AuthResponse r = service.googleLogin(new GoogleLoginRequest("tok"));
+
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertThat(captor.getValue().getGoogleId()).isEqualTo("sub-1");
+        assertThat(captor.getValue().getEmail()).isEqualTo("ana@gmail.com");
+        assertThat(captor.getValue().getRole()).isEqualTo(Role.USER);
+        assertThat(r.token()).isNotBlank();
+    }
+
+    @Test
+    void googleVinculaContaExistenteDoMesmoEmail() {
+        User existing = new User("Ana", "ana@gmail.com", encoder.encode("senha12345"), Role.USER);
+        when(googleTokenVerifier.verify("tok")).thenReturn(new GoogleProfile("sub-1", "ana@gmail.com", true, "Ana"));
+        when(userRepository.findByGoogleId("sub-1")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("ana@gmail.com")).thenReturn(Optional.of(existing));
+
+        service.googleLogin(new GoogleLoginRequest("tok"));
+
+        assertThat(existing.getGoogleId()).isEqualTo("sub-1");
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void googleComEmailNaoVerificadoEhRecusado() {
+        when(googleTokenVerifier.verify("tok")).thenReturn(new GoogleProfile("sub-1", "ana@gmail.com", false, "Ana"));
+
+        assertThatThrownBy(() -> service.googleLogin(new GoogleLoginRequest("tok")))
+                .isInstanceOf(UnauthorizedException.class);
+        verify(userRepository, never()).save(any());
     }
 }

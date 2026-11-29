@@ -1,8 +1,11 @@
 package com.miniloja.auth;
 
 import com.miniloja.auth.dto.AuthResponse;
+import com.miniloja.auth.dto.GoogleLoginRequest;
+import com.miniloja.auth.dto.GoogleProfile;
 import com.miniloja.auth.dto.LoginRequest;
 import com.miniloja.auth.dto.RegisterRequest;
+import com.miniloja.auth.security.GoogleTokenVerifier;
 import com.miniloja.auth.security.JwtService;
 import com.miniloja.shared.exception.ConflictException;
 import com.miniloja.shared.exception.UnauthorizedException;
@@ -11,6 +14,7 @@ import com.miniloja.user.domain.User;
 import com.miniloja.user.domain.UserRepository;
 import com.miniloja.user.mapper.UserMapper;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,6 +28,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final UserMapper userMapper;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     /** Hash descartável, criado sob demanda (não é final, então fica fora do construtor do Lombok). */
     private volatile String dummyHash;
@@ -59,6 +64,33 @@ public class AuthService {
             // hash antigo (custo menor): troca pelo atual aproveitando que a senha em texto está em mãos
             user.setPasswordHash(passwordEncoder.encode(req.password()));
         }
+        return toResponse(user);
+    }
+
+    /**
+     * Entra (ou cria a conta) com um ID token do Google. Ordem: 1) já vinculado ao google_id; 2) mesmo e-mail
+     * (só vincula porque o Google garantiu {@code email_verified}); 3) conta nova com senha aleatória inutilizável.
+     */
+    @Transactional
+    public AuthResponse googleLogin(GoogleLoginRequest req) {
+        GoogleProfile profile = googleTokenVerifier.verify(req.credential());
+        if (!profile.emailVerified()) {
+            throw new UnauthorizedException("E-mail da conta Google não verificado");
+        }
+        String email = normalize(profile.email());
+
+        User user = userRepository.findByGoogleId(profile.subject())
+                .or(() -> userRepository.findByEmail(email).map(existing -> {
+                    existing.setGoogleId(profile.subject());
+                    return existing;
+                }))
+                .orElseGet(() -> {
+                    // senha aleatória que ninguém conhece: a conta só entra pelo Google (ou por "esqueci a senha", futuramente)
+                    String unusable = passwordEncoder.encode(UUID.randomUUID().toString());
+                    User created = new User(profile.name().trim(), email, unusable, Role.USER);
+                    created.setGoogleId(profile.subject());
+                    return userRepository.save(created);
+                });
         return toResponse(user);
     }
 
