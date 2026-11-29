@@ -4,6 +4,7 @@ import com.miniloja.common.Pagination;
 import com.miniloja.common.dto.PageResponse;
 import com.miniloja.common.exception.BusinessException;
 import com.miniloja.common.exception.NotFoundException;
+import com.miniloja.common.mapper.AddressMapper;
 import com.miniloja.order.domain.Order;
 import com.miniloja.order.domain.OrderItem;
 import com.miniloja.order.domain.OrderRepository;
@@ -12,6 +13,7 @@ import com.miniloja.order.domain.OrderStatus;
 import com.miniloja.order.dto.CreateOrderRequest;
 import com.miniloja.order.dto.OrderResponse;
 import com.miniloja.order.dto.OrderSummaryResponse;
+import com.miniloja.order.mapper.OrderMapper;
 import com.miniloja.payment.PaymentGateway;
 import com.miniloja.product.domain.Product;
 import com.miniloja.product.domain.ProductRepository;
@@ -39,6 +41,8 @@ public class OrderService {
     private final UserRepository userRepository;
     private final PaymentGateway paymentGateway;
     private final StoreProperties store;
+    private final OrderMapper orderMapper;
+    private final AddressMapper addressMapper;
 
     /**
      * Cria o pedido. Tudo numa transação: se qualquer item falhar (produto inativo, estoque insuficiente),
@@ -53,7 +57,7 @@ public class OrderService {
         Map<Long, Integer> quantities = new TreeMap<>();
         req.items().forEach(i -> quantities.merge(i.productId(), i.quantity(), Integer::sum));
 
-        Order order = new Order(user, req.paymentMethod(), req.address().toEmbeddable());
+        Order order = new Order(user, req.paymentMethod(), addressMapper.toEntity(req.address()));
         BigDecimal subtotal = BigDecimal.ZERO;
 
         for (Map.Entry<Long, Integer> entry : quantities.entrySet()) {
@@ -81,12 +85,12 @@ public class OrderService {
         orderRepository.save(order);
 
         // guarda como "último endereço" para pré-preencher o próximo checkout
-        user.setAddress(req.address().toEmbeddable());
+        user.setAddress(addressMapper.toEntity(req.address()));
 
         if (paymentGateway.charge(order)) {
             order.markPaid();
         }
-        return OrderResponse.from(order);
+        return orderMapper.toResponse(order);
     }
 
     // ---------- cliente ----------
@@ -96,14 +100,14 @@ public class OrderService {
         Specification<Order> spec = Specification.where(OrderSpecs.ofUser(userId)).and(OrderSpecs.withStatus(status));
         return PageResponse.from(orderRepository
                 .findAll(spec, Pagination.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id"))))
-                .map(OrderResponse::from));
+                .map(orderMapper::toResponse));
     }
 
     @Transactional(readOnly = true)
     public OrderResponse getMine(Long userId, Long orderId) {
         // pedido de outro usuário = 404 (não revela que existe)
         return orderRepository.findByIdAndUserId(orderId, userId)
-                .map(OrderResponse::from)
+                .map(orderMapper::toResponse)
                 .orElseThrow(() -> new NotFoundException("Pedido não encontrado"));
     }
 
@@ -116,7 +120,7 @@ public class OrderService {
         }
         order.cancel();
         restock(order);
-        return OrderResponse.from(order);
+        return orderMapper.toResponse(order);
     }
 
     // ---------- admin ----------
@@ -126,13 +130,13 @@ public class OrderService {
         Specification<Order> spec = Specification.where(OrderSpecs.search(search)).and(OrderSpecs.withStatus(status));
         return PageResponse.from(orderRepository
                 .findAll(spec, Pagination.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id"))))
-                .map(OrderResponse::from));
+                .map(orderMapper::toResponse));
     }
 
     @Transactional(readOnly = true)
     public OrderResponse adminGet(Long orderId) {
         return orderRepository.findWithUserById(orderId)
-                .map(OrderResponse::from)
+                .map(orderMapper::toResponse)
                 .orElseThrow(() -> new NotFoundException("Pedido não encontrado"));
     }
 
@@ -144,7 +148,7 @@ public class OrderService {
         if (target == OrderStatus.CANCELED) {
             restock(order);
         }
-        return OrderResponse.from(order);
+        return orderMapper.toResponse(order);
     }
 
     @Transactional(readOnly = true)

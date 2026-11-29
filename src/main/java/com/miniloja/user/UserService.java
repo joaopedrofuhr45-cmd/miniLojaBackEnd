@@ -5,6 +5,7 @@ import com.miniloja.user.domain.User;
 import com.miniloja.user.domain.UserRepository;
 import com.miniloja.user.dto.ProfileResponse;
 import com.miniloja.user.dto.UpdateProfileRequest;
+import com.miniloja.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,20 +15,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
     public ProfileResponse me(Long userId) {
-        return ProfileResponse.from(find(userId));
+        return userMapper.toProfile(find(userId));
     }
 
     @Transactional
     public ProfileResponse update(Long userId, UpdateProfileRequest req) {
         User user = find(userId);
-        user.setName(req.name().trim());
-        if (req.address() != null) {
-            user.setAddress(req.address().toEmbeddable());
-        }
-        return ProfileResponse.from(user);
+        userMapper.updateProfile(user, req);
+        return userMapper.toProfile(user);
     }
 
     private User find(Long userId) {

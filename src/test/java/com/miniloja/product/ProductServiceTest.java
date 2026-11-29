@@ -15,6 +15,7 @@ import com.miniloja.product.domain.Product;
 import com.miniloja.product.domain.ProductRepository;
 import com.miniloja.product.dto.ProductRequest;
 import com.miniloja.product.dto.ProductResponse;
+import com.miniloja.product.mapper.ProductMapper;
 import java.math.BigDecimal;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +35,7 @@ class ProductServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ProductService(productRepository, categoryRepository);
+        service = new ProductService(productRepository, categoryRepository, new ProductMapper());
     }
 
     @Test

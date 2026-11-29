@@ -12,10 +12,12 @@ import com.miniloja.auth.dto.LoginRequest;
 import com.miniloja.auth.dto.RegisterRequest;
 import com.miniloja.common.exception.ConflictException;
 import com.miniloja.common.exception.UnauthorizedException;
+import com.miniloja.common.mapper.AddressMapper;
 import com.miniloja.security.JwtService;
 import com.miniloja.user.domain.Role;
 import com.miniloja.user.domain.User;
 import com.miniloja.user.domain.UserRepository;
+import com.miniloja.user.mapper.UserMapper;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +40,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AuthService(userRepository, encoder, jwtService);
+        service = new AuthService(userRepository, encoder, jwtService, new UserMapper(new AddressMapper()));
     }
 
     @Test

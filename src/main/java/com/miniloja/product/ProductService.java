@@ -11,6 +11,7 @@ import com.miniloja.product.domain.ProductRepository;
 import com.miniloja.product.domain.ProductSpecs;
 import com.miniloja.product.dto.ProductRequest;
 import com.miniloja.product.dto.ProductResponse;
+import com.miniloja.product.mapper.ProductMapper;
 import java.math.BigDecimal;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
 
     // ---------- catálogo público (só produtos ativos) ----------
 
@@ -42,13 +44,13 @@ public class ProductService {
             spec = spec.and(ProductSpecs.onSale());
         }
         Page<Product> result = productRepository.findAll(spec, Pagination.of(page, size, toSort(sort)));
-        return PageResponse.from(result.map(ProductResponse::from));
+        return PageResponse.from(result.map(productMapper::toResponse));
     }
 
     @Transactional(readOnly = true)
     public ProductResponse getActive(Long id) {
         return productRepository.findByIdAndActiveTrue(id)
-                .map(ProductResponse::from)
+                .map(productMapper::toResponse)
                 .orElseThrow(() -> new NotFoundException("Produto não encontrado"));
     }
 
@@ -70,40 +72,27 @@ public class ProductService {
         }
         Page<Product> result = productRepository.findAll(spec,
                 Pagination.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id"))));
-        return PageResponse.from(result.map(ProductResponse::from));
+        return PageResponse.from(result.map(productMapper::toResponse));
     }
 
     @Transactional(readOnly = true)
     public ProductResponse adminGet(Long id) {
-        return ProductResponse.from(findOrThrow(id));
+        return productMapper.toResponse(findOrThrow(id));
     }
 
     @Transactional
     public ProductResponse create(ProductRequest req) {
         validatePrices(req);
-        Product product = new Product(req.name().trim(), req.description(), req.price(), req.originalPrice(),
-                req.stock(), req.imageUrl(), findCategory(req.categoryId()));
-        if (req.active() != null) {
-            product.setActive(req.active());
-        }
-        return ProductResponse.from(productRepository.save(product));
+        Product product = productMapper.toEntity(req, findCategory(req.categoryId()));
+        return productMapper.toResponse(productRepository.save(product));
     }
 
     @Transactional
     public ProductResponse update(Long id, ProductRequest req) {
         validatePrices(req);
         Product product = findOrThrow(id);
-        product.setName(req.name().trim());
-        product.setDescription(req.description());
-        product.setPrice(req.price());
-        product.setOriginalPrice(req.originalPrice());
-        product.setStock(req.stock());
-        product.setImageUrl(req.imageUrl());
-        product.setCategory(findCategory(req.categoryId()));
-        if (req.active() != null) {
-            product.setActive(req.active());
-        }
-        return ProductResponse.from(product);
+        productMapper.updateEntity(product, req, findCategory(req.categoryId()));
+        return productMapper.toResponse(product);
     }
 
     /** Soft delete: pedidos antigos continuam apontando para o produto. */

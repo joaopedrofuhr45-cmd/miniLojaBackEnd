@@ -1,6 +1,5 @@
 package com.miniloja.common.dto;
 
-import com.miniloja.common.Address;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -34,16 +33,4 @@ public record AddressDto(
         @Pattern(regexp = "[A-Za-z]{2}", message = "UF deve ter 2 letras")
         String state
 ) {
-
-    public Address toEmbeddable() {
-        return new Address(cep, street, number, complement, district, city, state.toUpperCase());
-    }
-
-    public static AddressDto from(Address a) {
-        if (a == null || a.getStreet() == null) {
-            return null;
-        }
-        return new AddressDto(a.getZipCode(), a.getStreet(), a.getNumber(), a.getComplement(),
-                a.getDistrict(), a.getCity(), a.getState());
-    }
 }
