@@ -34,7 +34,8 @@ public class OrderController {
         return orderService.create(principal.id(), request);
     }
 
-    @GetMapping
+    /** O front lista os pedidos em {@code GET /api/orders/me}; a rota sem /me continua valendo. */
+    @GetMapping({"", "/me"})
     public PageResponse<OrderResponse> list(@AuthenticationPrincipal AuthenticatedUser principal,
                                             @RequestParam(required = false) OrderStatus status,
                                             @RequestParam(defaultValue = "0") int page,
