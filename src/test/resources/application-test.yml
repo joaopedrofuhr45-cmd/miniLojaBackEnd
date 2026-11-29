@@ -1,0 +1,15 @@
+# Usado com @ActiveProfiles("test") em testes de integração (os testes unitários atuais não sobem o Spring).
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${TEST_DB_NAME:miniloja_test}
+    username: ${DB_USER:miniloja}
+    password: ${DB_PASSWORD:miniloja}
+  flyway:
+    locations: classpath:db/migration      # sem o seed de produtos de exemplo
+
+app:
+  jwt:
+    secret: ${TEST_JWT_SECRET:segredo-de-teste-com-mais-de-32-caracteres-ok}
+    expiration-minutes: 5
+  cors:
+    allowed-origins: http://localhost:4200

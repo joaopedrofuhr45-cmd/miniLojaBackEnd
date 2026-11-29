@@ -5,9 +5,9 @@ API REST em Spring Boot 3.5 / Java 21 / PostgreSQL / JWT. Feita para o front Ang
 ## Rodar
 
 ```bash
-cd backend
-docker compose up -d          # PostgreSQL 16 em localhost:5432
-mvn spring-boot:run           # profile "dev" por padrão (cria o schema via Flyway + produtos de exemplo)
+cp .env.example .env          # variáveis locais (o .env não vai pro git)
+docker compose up -d          # PostgreSQL 16 em localhost:5432 (usa DB_* do .env; cria também o banco miniloja_test)
+mvn spring-boot:run           # profile "dev" por padrão (cria o schema via Flyway + roupas de exemplo)
 ```
 
 - API: http://localhost:8080/api
@@ -16,7 +16,9 @@ mvn spring-boot:run           # profile "dev" por padrão (cria o schema via Fly
 
 O front já aponta `/api` para `localhost:8080` pelo `proxy.conf.json`.
 
-## Variáveis de ambiente (produção)
+## Variáveis de ambiente
+
+O `.env` da raiz é lido pelo Spring (`spring-dotenv`) e pelo `docker compose`. Em produção, defina as variáveis direto no ambiente.
 
 | Variável | Para quê |
 |---|---|
@@ -24,6 +26,7 @@ O front já aponta `/api` para `localhost:8080` pelo `proxy.conf.json`.
 | `JWT_SECRET` | **obrigatória**, mínimo 32 caracteres |
 | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | banco |
 | `CORS_ALLOWED_ORIGINS` | origens do front, separadas por vírgula |
+| `TEST_DB_NAME`, `TEST_JWT_SECRET` | só testes de integração (profile `test`) |
 
 ## Endpoints
 
@@ -33,7 +36,7 @@ O front já aponta `/api` para `localhost:8080` pelo `proxy.conf.json`.
 | GET | `/api/products` (`search, category, minPrice, maxPrice, onSale, sort, page, size`), `/api/products/{id}` | público |
 | GET | `/api/categories`, `/api/store-info` | público |
 | GET/PUT | `/api/users/me` | logado |
-| POST/GET | `/api/orders`, `/api/orders/{id}` | logado (só os próprios) |
+| POST/GET | `/api/orders`, `/api/orders/me` (lista; as duas rotas valem), `/api/orders/{id}` | logado (só os próprios) |
 | PATCH | `/api/orders/{id}/cancel` | logado (só se `PENDING`) |
 | GET/POST/PUT/DELETE | `/api/admin/products[/{id}]` (filtro `status=active\|inactive\|out`) | ADMIN |
 | GET/POST/PUT/DELETE | `/api/admin/categories[/{id}]` | ADMIN |
@@ -58,3 +61,5 @@ Erros seguem sempre `{timestamp, status, error, message, path, fields[]}`:
 ```bash
 mvn test
 ```
+
+Testes de integração usam `@ActiveProfiles("test")` (`src/test/resources/application-test.yml`: banco `miniloja_test`, sem o seed de exemplo).
