@@ -1,4 +1,4 @@
-package com.miniloja.security;
+package com.miniloja.auth.security;
 
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

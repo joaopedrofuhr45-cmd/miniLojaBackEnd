@@ -1,4 +1,4 @@
-package com.miniloja.security;
+package com.miniloja.auth.security;
 
 import com.miniloja.user.domain.Role;
 import io.jsonwebtoken.Claims;

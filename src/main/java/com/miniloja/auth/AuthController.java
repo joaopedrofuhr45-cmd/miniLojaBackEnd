@@ -1,6 +1,7 @@
 package com.miniloja.auth;
 
 import com.miniloja.auth.dto.AuthResponse;
+import com.miniloja.auth.dto.GoogleLoginRequest;
 import com.miniloja.auth.dto.LoginRequest;
 import com.miniloja.auth.dto.RegisterRequest;
 import jakarta.validation.Valid;
@@ -28,5 +29,11 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    /** Recebe o ID token do Google, devolve {token, user} igual ao login normal. */
+    @PostMapping("/google")
+    public ResponseEntity<AuthResponse> google(@Valid @RequestBody GoogleLoginRequest request) {
+        return ResponseEntity.ok(authService.googleLogin(request));
     }
 }

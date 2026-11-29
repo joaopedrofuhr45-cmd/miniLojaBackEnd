@@ -1,6 +1,6 @@
 package com.miniloja.user;
 
-import com.miniloja.security.AuthenticatedUser;
+import com.miniloja.auth.security.AuthenticatedUser;
 import com.miniloja.user.dto.ProfileResponse;
 import com.miniloja.user.dto.UpdateProfileRequest;
 import jakarta.validation.Valid;
