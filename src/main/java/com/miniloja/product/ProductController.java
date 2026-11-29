@@ -4,6 +4,7 @@ import com.miniloja.common.dto.PageResponse;
 import com.miniloja.product.dto.ProductResponse;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +19,7 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping
-    public PageResponse<ProductResponse> list(
+    public ResponseEntity<PageResponse<ProductResponse>> list(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Long category,
             @RequestParam(required = false) BigDecimal minPrice,
@@ -27,11 +28,11 @@ public class ProductController {
             @RequestParam(defaultValue = "relevance") String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size) {
-        return productService.search(search, category, minPrice, maxPrice, onSale, sort, page, size);
+        return ResponseEntity.ok(productService.search(search, category, minPrice, maxPrice, onSale, sort, page, size));
     }
 
     @GetMapping("/{id}")
-    public ProductResponse get(@PathVariable Long id) {
-        return productService.getActive(id);
+    public ResponseEntity<ProductResponse> get(@PathVariable Long id) {
+        return ResponseEntity.ok(productService.getActive(id));
     }
 }

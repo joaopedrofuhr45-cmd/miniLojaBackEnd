@@ -3,6 +3,7 @@ package com.miniloja.category;
 import com.miniloja.category.dto.CategoryResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,7 +16,7 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     @GetMapping
-    public List<CategoryResponse> list() {
-        return categoryService.list();
+    public ResponseEntity<List<CategoryResponse>> list() {
+        return ResponseEntity.ok(categoryService.list());
     }
 }
