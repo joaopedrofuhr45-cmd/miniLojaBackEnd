@@ -4,7 +4,8 @@ spring:
   profiles:
     default: dev                      # sem nenhum profile ativo, roda como "dev"
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:miniloja}
+    # DB_SSLMODE: "prefer" serve para local; no Neon use "require"
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:miniloja}?sslmode=${DB_SSLMODE:prefer}
     username: ${DB_USER:miniloja}
     password: ${DB_PASSWORD:miniloja}
   jpa:
