@@ -43,8 +43,17 @@ public class ProductService {
         if (onSale) {
             spec = spec.and(ProductSpecs.onSale());
         }
-        Page<Product> result = productRepository.findAll(spec, Pagination.of(page, size, toSort(sort)));
+        boolean bestSellers = isBestSellers(sort);
+        if (bestSellers) {
+            spec = spec.and(ProductSpecs.orderByBestSellers()); // a ordenação vem da própria spec
+        }
+        Page<Product> result = productRepository.findAll(spec,
+                Pagination.of(page, size, bestSellers ? Sort.unsorted() : toSort(sort)));
         return PageResponse.from(result.map(productMapper::toResponse));
+    }
+
+    static boolean isBestSellers(String sort) {
+        return sort != null && sort.toLowerCase(Locale.ROOT).replace("_", "").replace("-", "").equals("bestsellers");
     }
 
     @Transactional(readOnly = true)
