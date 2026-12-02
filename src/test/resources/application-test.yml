@@ -13,3 +13,5 @@ app:
     expiration-minutes: 5
   cors:
     allowed-origins: http://localhost:4200
+  rate-limit:
+    enabled: false                         # testes de integração não precisam de Redis

@@ -1,6 +1,7 @@
 package com.miniloja.modules.auth.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.miniloja.shared.ratelimit.RateLimitFilter;
 import com.miniloja.shared.web.ApiError;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -24,7 +25,8 @@ public class SecurityConfig {
     private static final int BCRYPT_STRENGTH = 12;
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, ObjectMapper mapper) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, RateLimitFilter rateLimitFilter,
+                                    ObjectMapper mapper) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())                        // seguro desligar: sem cookie de sessão, o token vai no header Authorization e o navegador não o envia sozinho
                 .cors(Customizer.withDefaults())                     // usa o CorsConfigurationSource bean
@@ -43,6 +45,8 @@ public class SecurityConfig {
                                 write(res, mapper, ApiError.of(403, "FORBIDDEN",
                                         "Você não tem permissão para isso", req.getRequestURI()))))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                // antes do JWT (barra o flood sem gastar validação de token) e depois do CORS (o 429 sai com os headers de CORS)
+                .addFilterBefore(rateLimitFilter, JwtAuthFilter.class)
                 .build();
     }
 

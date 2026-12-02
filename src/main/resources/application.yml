@@ -15,8 +15,18 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms                  # Redis lento não pode travar a API
 
 app:
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    window-seconds: 60
+    max-requests: 100                 # por IP, por janela, em /api/**
+    auth-max-requests: 10             # por IP, por janela, em /api/auth/** (barra força bruta no login)
   jwt:
     secret: ${JWT_SECRET}             # >= 32 caracteres (256 bits). Nunca commitar o valor de produção.
     expiration-minutes: 120
