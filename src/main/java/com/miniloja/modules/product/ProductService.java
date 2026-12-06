@@ -5,6 +5,7 @@ import com.miniloja.modules.category.CategoryRepository;
 import com.miniloja.modules.product.domain.Product;
 import com.miniloja.modules.product.domain.ProductRepository;
 import com.miniloja.modules.product.domain.ProductSpecs;
+import com.miniloja.modules.product.domain.RelatedProducts;
 import com.miniloja.modules.product.dto.ProductRequest;
 import com.miniloja.modules.product.dto.ProductResponse;
 import com.miniloja.modules.product.mapper.ProductMapper;
@@ -13,9 +14,11 @@ import com.miniloja.shared.exception.NotFoundException;
 import com.miniloja.shared.web.PageResponse;
 import com.miniloja.shared.web.Pagination;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -52,6 +55,25 @@ public class ProductService {
         return productRepository.findByIdAndActiveTrue(id)
                 .map(productMapper::toResponse)
                 .orElseThrow(() -> new NotFoundException("Produto não encontrado"));
+    }
+
+    private static final int RELATED_DEFAULT = 8;
+    private static final int RELATED_MAX = 12;
+    private static final int RELATED_CANDIDATES = 60;
+
+    /**
+     * Produtos relacionados ao {@code id} (mesmo tipo de peça ou mesma categoria, ranqueados por semelhança).
+     * Sem parente no banco → lista vazia: o front não mostra a seção em vez de sugerir coisa sem relação.
+     */
+    @Transactional(readOnly = true)
+    public List<ProductResponse> related(Long id, int limit) {
+        Product base = productRepository.findByIdAndActiveTrue(id)
+                .orElseThrow(() -> new NotFoundException("Produto não encontrado"));
+        int safeLimit = limit <= 0 ? RELATED_DEFAULT : Math.min(limit, RELATED_MAX);
+        List<Product> candidates = productRepository.findRelatedCandidates(
+                base.getId(), base.getCategory().getId(), RelatedProducts.queryPrefix(base.getName()),
+                PageRequest.of(0, RELATED_CANDIDATES, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id"))));
+        return RelatedProducts.rank(base, candidates, safeLimit).stream().map(productMapper::toResponse).toList();
     }
 
     // ---------- admin ----------

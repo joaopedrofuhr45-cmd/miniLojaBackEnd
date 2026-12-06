@@ -1,6 +1,8 @@
 package com.miniloja.modules.product;
 
 import com.miniloja.modules.product.dto.ProductResponse;
+import com.miniloja.modules.product.dto.ShowcaseResponse;
+import java.util.List;
 import com.miniloja.shared.web.PageResponse;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductController {
 
     private final ProductService productService;
+    private final ShowcaseService showcaseService;
 
     @GetMapping
     public ResponseEntity<PageResponse<ProductResponse>> list(
@@ -29,6 +32,19 @@ public class ProductController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size) {
         return ResponseEntity.ok(productService.search(search, category, minPrice, maxPrice, onSale, sort, page, size));
+    }
+
+    /** Vitrine da home: nº de seções proporcional ao nº de produtos (máx. 15), com carrosséis no meio. */
+    @GetMapping("/showcase")
+    public ResponseEntity<ShowcaseResponse> showcase() {
+        return ResponseEntity.ok(showcaseService.build());
+    }
+
+    /** Relacionados ao produto; lista vazia quando não há nenhum de verdade. */
+    @GetMapping("/{id}/related")
+    public ResponseEntity<List<ProductResponse>> related(@PathVariable Long id,
+                                                         @RequestParam(defaultValue = "8") int limit) {
+        return ResponseEntity.ok(productService.related(id, limit));
     }
 
     @GetMapping("/{id}")

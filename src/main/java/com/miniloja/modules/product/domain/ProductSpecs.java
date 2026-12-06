@@ -50,6 +50,17 @@ public final class ProductSpecs {
                 cb.greaterThan(root.<BigDecimal>get("originalPrice"), root.<BigDecimal>get("price")));
     }
 
+    /** Só o que dá pra comprar agora (vitrines não mostram produto esgotado). */
+    public static Specification<Product> inStock() {
+        return (root, q, cb) -> cb.greaterThan(root.<Integer>get("stock"), 0);
+    }
+
+    public static Specification<Product> lowStock(int max) {
+        return (root, q, cb) -> cb.and(
+                cb.greaterThan(root.<Integer>get("stock"), 0),
+                cb.lessThanOrEqualTo(root.<Integer>get("stock"), max));
+    }
+
     public static Specification<Product> outOfStock() {
         return (root, q, cb) -> cb.lessThanOrEqualTo(root.<Integer>get("stock"), 0);
     }

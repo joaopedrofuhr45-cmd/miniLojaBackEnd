@@ -1,5 +1,7 @@
 package com.miniloja.modules.product.domain;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,6 +27,39 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     Optional<Product> findWithCategoryById(Long id);
 
     boolean existsByCategoryId(Long categoryId);
+
+    @EntityGraph(attributePaths = "category")
+    List<Product> findByIdIn(Collection<Long> ids);
+
+    /**
+     * Candidatos a "produtos relacionados": ativos, com estoque, da mesma categoria OU do mesmo tipo
+     * (primeira palavra do nome: "Camiseta", "Calça"...). O ranking fino é feito em {@code RelatedProducts}.
+     * {@code typePrefix} já chega em minúsculas, só com letras (sem curingas de LIKE).
+     */
+    @Query("""
+            select p from Product p join fetch p.category
+            where p.active = true and p.stock > 0 and p.id <> :id
+              and (p.category.id = :categoryId
+                   or (:typePrefix <> '' and lower(p.name) like concat(:typePrefix, '%')))
+            """)
+    List<Product> findRelatedCandidates(@Param("id") Long id,
+                                        @Param("categoryId") Long categoryId,
+                                        @Param("typePrefix") String typePrefix,
+                                        Pageable pageable);
+
+    /**
+     * Ids dos mais vendidos (soma das quantidades em pedidos não cancelados), do maior pro menor.
+     * Usa o nome da entidade OrderItem por texto de propósito: assim o módulo product não importa o módulo order.
+     */
+    @Query("""
+            select oi.product.id
+            from OrderItem oi join oi.order o
+            where o.status <> com.miniloja.modules.order.domain.OrderStatus.CANCELED
+              and oi.product.active = true and oi.product.stock > 0
+            group by oi.product.id
+            order by sum(oi.quantity) desc, oi.product.id
+            """)
+    List<Long> findBestSellerIds(Pageable pageable);
 
     /**
      * Baixa de estoque ATÔMICA: só atualiza se ainda há quantidade suficiente (e o produto está ativo).
