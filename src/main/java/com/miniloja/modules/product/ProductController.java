@@ -3,6 +3,8 @@ package com.miniloja.modules.product;
 import com.miniloja.modules.product.dto.ProductResponse;
 import com.miniloja.modules.product.dto.ShowcaseResponse;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import org.springframework.http.CacheControl;
 import com.miniloja.shared.web.PageResponse;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +39,9 @@ public class ProductController {
     /** Vitrine da home: nº de seções proporcional ao nº de produtos (máx. 15), com carrosséis no meio. */
     @GetMapping("/showcase")
     public ResponseEntity<ShowcaseResponse> showcase() {
-        return ResponseEntity.ok(showcaseService.build());
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(30, TimeUnit.SECONDS).cachePublic())
+                .body(showcaseService.build());
     }
 
     /** Relacionados ao produto; lista vazia quando não há nenhum de verdade. */

@@ -3,6 +3,8 @@ package com.miniloja.modules.product;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.miniloja.modules.category.CategoryRepository;
@@ -123,5 +125,16 @@ class ShowcaseServiceTest {
                 assertThat(s.products()).hasSize(ShowcaseService.GRID_SIZE);
             }
         }
+    }
+
+    @Test
+    void chamadasSeguidasReusamOCacheEmVezDeIrNoBancoDeNovo() {
+        banco(10, List.of(new CategoryResponse(1L, "Camisetas", 10L)));
+
+        ShowcaseResponse primeira = service.build();
+        ShowcaseResponse segunda = service.build();
+
+        assertThat(segunda).isSameAs(primeira);
+        verify(productRepository, times(1)).count(any(Specification.class));
     }
 }

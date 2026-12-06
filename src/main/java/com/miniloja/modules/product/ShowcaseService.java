@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -44,9 +45,17 @@ public class ShowcaseService {
     private static final BigDecimal PREMIUM_FROM = new BigDecimal("200");
     private static final int LOW_STOCK = 5;
 
+    /** A vitrine faz ~10 queries; como a home é a página mais acessada, guardamos o resultado por alguns segundos. */
+    static final long CACHE_TTL_NANOS = TimeUnit.SECONDS.toNanos(30);
+
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
+
+    private record Cached(long takenAt, ShowcaseResponse value) {
+    }
+
+    private volatile Cached cached;
 
     /** Candidata a seção: o conteúdo só é buscado quando chega a vez dela (a lista é preguiçosa). */
     private record Candidate(String key, String title, Long categoryId, boolean onSale, BigDecimal minPrice,
@@ -55,6 +64,16 @@ public class ShowcaseService {
 
     @Transactional(readOnly = true)
     public ShowcaseResponse build() {
+        Cached hit = cached;
+        if (hit != null && System.nanoTime() - hit.takenAt() < CACHE_TTL_NANOS) {
+            return hit.value();
+        }
+        ShowcaseResponse fresh = compute();
+        cached = new Cached(System.nanoTime(), fresh);
+        return fresh;
+    }
+
+    private ShowcaseResponse compute() {
         Specification<Product> available = Specification.where(ProductSpecs.active(true)).and(ProductSpecs.inStock());
         long total = productRepository.count(available);
         if (total == 0) {

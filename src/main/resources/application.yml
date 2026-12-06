@@ -1,3 +1,8 @@
+server:
+  compression:
+    enabled: true                     # gzip no JSON (a vitrine tem dezenas de produtos)
+    min-response-size: 1KB
+
 spring:
   application:
     name: miniloja-backend
