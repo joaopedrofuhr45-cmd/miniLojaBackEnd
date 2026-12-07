@@ -46,6 +46,14 @@ public class ProductController {
                 .body(showcaseService.build());
     }
 
+    /** Imagens do banner em uma resposta leve, independente do cálculo da vitrine completa. */
+    @GetMapping("/banner")
+    public ResponseEntity<List<ProductResponse>> banner() {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(15, TimeUnit.SECONDS).cachePublic())
+                .body(productService.banner());
+    }
+
     /** Relacionados ao produto; lista vazia quando não há nenhum de verdade. */
     @GetMapping("/{id}/related")
     public ResponseEntity<List<ProductResponse>> related(@PathVariable Long id,

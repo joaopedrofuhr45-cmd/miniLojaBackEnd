@@ -50,6 +50,14 @@ public class ProductService {
         return PageResponse.from(result.map(productMapper::toResponse));
     }
 
+    /** Dados dos nove produtos do banner, buscados em uma consulta curta e separada da vitrine completa. */
+    @Transactional(readOnly = true)
+    public List<ProductResponse> banner() {
+        return productRepository.findBannerProducts(PageRequest.of(0, 9,
+                        Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id"))))
+                .stream().map(productMapper::toResponse).toList();
+    }
+
     @Transactional(readOnly = true)
     public ProductResponse getActive(Long id) {
         return productRepository.findByIdAndActiveTrue(id)

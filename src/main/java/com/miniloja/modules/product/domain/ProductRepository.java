@@ -15,6 +15,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
 
+    /** Pequena resposta independente para que o banner não espere a vitrine completa da home. */
+    @EntityGraph(attributePaths = "category")
+    @Query("""
+            select p from Product p
+            where p.active = true and p.stock > 0
+              and p.imageUrl is not null and trim(p.imageUrl) <> ''
+            order by p.createdAt desc, p.id desc
+            """)
+    List<Product> findBannerProducts(Pageable pageable);
+
     // category é LAZY e o DTO usa category.name → traz junto pra não fazer 1 query por produto
     @Override
     @EntityGraph(attributePaths = "category")
