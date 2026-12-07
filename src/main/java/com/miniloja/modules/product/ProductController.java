@@ -33,7 +33,9 @@ public class ProductController {
             @RequestParam(defaultValue = "relevance") String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size) {
-        return ResponseEntity.ok(productService.search(search, category, minPrice, maxPrice, onSale, sort, page, size));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(15, TimeUnit.SECONDS).cachePublic())
+                .body(productService.search(search, category, minPrice, maxPrice, onSale, sort, page, size));
     }
 
     /** Vitrine da home: nº de seções proporcional ao nº de produtos (máx. 15), com carrosséis no meio. */
@@ -48,11 +50,15 @@ public class ProductController {
     @GetMapping("/{id}/related")
     public ResponseEntity<List<ProductResponse>> related(@PathVariable Long id,
                                                          @RequestParam(defaultValue = "8") int limit) {
-        return ResponseEntity.ok(productService.related(id, limit));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(30, TimeUnit.SECONDS).cachePublic())
+                .body(productService.related(id, limit));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> get(@PathVariable Long id) {
-        return ResponseEntity.ok(productService.getActive(id));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(15, TimeUnit.SECONDS).cachePublic())
+                .body(productService.getActive(id));
     }
 }
