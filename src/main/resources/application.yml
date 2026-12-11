@@ -22,7 +22,14 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+springdoc:
+  swagger-ui:
+    csrf:
+      enabled: true                   # o Swagger manda o header X-XSRF-TOKEN
+
 app:
+  auth:
+    cookie-secure: ${COOKIE_SECURE:true}   # false só em http local
   jwt:
     secret: ${JWT_SECRET}             # >= 32 caracteres (256 bits). Nunca commitar o valor de produção.
     expiration-minutes: 120

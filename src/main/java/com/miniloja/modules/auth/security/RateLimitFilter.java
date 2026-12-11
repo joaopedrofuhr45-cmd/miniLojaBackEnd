@@ -30,7 +30,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !"POST".equals(request.getMethod()) || !request.getServletPath().startsWith("/api/auth/");
+        return !"POST".equals(request.getMethod()) || !request.getServletPath().startsWith("/api/auth/")
+                || "/api/auth/logout".equals(request.getServletPath());
     }
 
     @Override
