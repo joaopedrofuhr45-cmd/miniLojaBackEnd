@@ -32,7 +32,7 @@ O `.env` da raiz é lido pelo Spring (`spring-dotenv`) e pelo `docker compose`. 
 
 | Método | Rota | Acesso |
 |---|---|---|
-| POST | `/api/auth/register`, `/api/auth/login` | público (devolvem `{token, user}`) |
+| POST | `/api/auth/register`, `/api/auth/login` | público (devolvem `{user}`; o token vai no cookie HttpOnly) |
 | GET | `/api/products` (`search, category, minPrice, maxPrice, onSale, sort, page, size`), `/api/products/{id}` | público |
 | GET | `/api/categories`, `/api/store-info` | público |
 | GET/PUT | `/api/users/me` | logado |
@@ -71,4 +71,4 @@ Testes de integração usam `@ActiveProfiles("test")` (`src/test/resources/appli
 3. Em *Origens JavaScript autorizadas* coloque `http://localhost:4200` (e o domínio de produção depois). Não precisa de URI de redirecionamento.
 4. Copie o Client ID para `GOOGLE_CLIENT_ID` no `.env` do back e para `googleClientId` em `src/environments/environment*.ts` do front (o mesmo valor; não é segredo).
 
-Fluxo: botão do Google (front) → ID token → `POST /api/auth/google {credential}` → back valida assinatura/audience/expiração → devolve `{token, user}` (nosso JWT). Conta nova nasce como `USER`; conta com o mesmo e-mail é vinculada pelo `google_id`.
+Fluxo: botão do Google (front) → ID token → `POST /api/auth/google {credential}` → back valida assinatura/audience/expiração → devolve `{user}` e grava o nosso JWT no cookie. Conta nova nasce como `USER`; conta com o mesmo e-mail é vinculada pelo `google_id`.

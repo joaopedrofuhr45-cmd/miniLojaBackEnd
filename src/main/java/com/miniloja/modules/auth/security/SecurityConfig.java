@@ -15,6 +15,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 @Configuration
 @EnableMethodSecurity
@@ -24,9 +28,15 @@ public class SecurityConfig {
     private static final int BCRYPT_STRENGTH = 12;
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, ObjectMapper mapper) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, RateLimitFilter rateLimitFilter,
+                                    ObjectMapper mapper) throws Exception {
         return http
-                .csrf(csrf -> csrf.disable())                        // seguro desligar: sem cookie de sessão, o token vai no header Authorization e o navegador não o envia sozinho
+                // o navegador envia o cookie sozinho, então POST/PUT/PATCH/DELETE exigem o header X-XSRF-TOKEN
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())   // o Angular precisa ler este cookie
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                        .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy()))  // não trocar o token a cada request autenticado
+                .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
                 .cors(Customizer.withDefaults())                     // usa o CorsConfigurationSource bean
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
@@ -42,6 +52,7 @@ public class SecurityConfig {
                         .accessDeniedHandler((req, res, ex) ->
                                 write(res, mapper, ApiError.of(403, "FORBIDDEN",
                                         "Você não tem permissão para isso", req.getRequestURI()))))
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
