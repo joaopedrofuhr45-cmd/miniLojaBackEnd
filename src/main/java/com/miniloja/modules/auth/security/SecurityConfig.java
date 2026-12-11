@@ -24,7 +24,8 @@ public class SecurityConfig {
     private static final int BCRYPT_STRENGTH = 12;
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, ObjectMapper mapper) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, RateLimitFilter rateLimitFilter,
+                                    ObjectMapper mapper) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())                        // seguro desligar: sem cookie de sessão, o token vai no header Authorization e o navegador não o envia sozinho
                 .cors(Customizer.withDefaults())                     // usa o CorsConfigurationSource bean
@@ -42,6 +43,7 @@ public class SecurityConfig {
                         .accessDeniedHandler((req, res, ex) ->
                                 write(res, mapper, ApiError.of(403, "FORBIDDEN",
                                         "Você não tem permissão para isso", req.getRequestURI()))))
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
