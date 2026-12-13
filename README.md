@@ -59,9 +59,12 @@ O `.env` da raiz é lido pelo Spring (`spring-dotenv`) e pelo `docker compose`. 
 | Variável | Para quê |
 |---|---|
 | `SPRING_PROFILES_ACTIVE=prod` | desliga o seed de produtos de exemplo |
-| `JWT_SECRET` | **obrigatória**, mínimo 32 caracteres |
-| `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | banco |
-| `CORS_ALLOWED_ORIGINS` | origens do front, separadas por vírgula |
+| `JWT_SECRET` | **obrigatória em produção**, mínimo 32 caracteres (em `dev` há um valor de exemplo, e o `.env.example` já traz um) |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | banco (padrão local: `localhost`, `5432`, `miniloja`, `miniloja`, `miniloja`) |
+| `DB_SSLMODE` | `prefer` no local, `require` em banco na nuvem (Neon) |
+| `CORS_ALLOWED_ORIGINS` | origens do front, separadas por vírgula (padrão `http://localhost:4200`) |
+| `COOKIE_SECURE` | `false` só em HTTP local, `true` em produção com HTTPS |
+| `GOOGLE_CLIENT_ID` | opcional, vazio desliga o login com Google (veja [Login com Google](#login-com-google)) |
 | `TEST_DB_NAME`, `TEST_JWT_SECRET` | só testes de integração (profile `test`) |
 
 ## Arquitetura
