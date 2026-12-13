@@ -40,7 +40,7 @@ mvn spring-boot:run           # profile "dev" por padrão (cria o schema via Fly
 
 - API: http://localhost:8080/api
 - Swagger: http://localhost:8080/swagger-ui.html
-- Admin inicial: `admin@miniloja.com` / `Admin@12345` — **troque antes de publicar**.
+- Admin inicial: criado no primeiro acesso pelo `DefaultAdminGuard` — defina as credenciais no seu ambiente local e troque a senha antes de publicar. Não publique credenciais no repositório.
 
 O front já aponta `/api` para `localhost:8080` pelo `proxy.conf.json`.
 
