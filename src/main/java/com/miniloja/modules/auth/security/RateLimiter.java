@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Janela fixa em memória: no máximo {@code max} tentativas por chave a cada {@code window}.
  * Serve para UMA instância da API; com várias, o contador teria que ir para um Redis.
  */
-class RateLimiter {
+public class RateLimiter {
 
     private record Window(long start, int count) {
     }
@@ -20,19 +20,24 @@ class RateLimiter {
     private final Clock clock;
     private volatile long lastCleanup;
 
-    RateLimiter(int max, Duration window, Clock clock) {
+    public RateLimiter(int max, Duration window, Clock clock) {
         this.max = max;
         this.windowMillis = window.toMillis();
         this.clock = clock;
     }
 
-    boolean tryAcquire(String key) {
+    public boolean tryAcquire(String key) {
         long now = clock.millis();
         cleanup(now);
         Window current = windows.compute(key, (k, w) -> w == null || now - w.start() >= windowMillis
                 ? new Window(now, 1)
                 : new Window(w.start(), Math.min(w.count() + 1, max + 1)));
         return current.count() <= max;
+    }
+
+    /** Zera a contagem da chave (ex.: login que deu certo). */
+    public void reset(String key) {
+        windows.remove(key);
     }
 
     /** Remove janelas vencidas para o mapa não crescer para sempre. */
