@@ -7,6 +7,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -51,6 +52,11 @@ public class GlobalExceptionHandler {
         // ex.: dois cadastros simultâneos com o mesmo e-mail (a constraint unique pega o segundo)
         log.warn("Violação de integridade: {}", ex.getMostSpecificCause().getMessage());
         return build(HttpStatus.CONFLICT, "CONFLICT", "Registro já existe ou está em uso", req);
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ResponseEntity<ApiError> concurrentUpdate(OptimisticLockingFailureException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, "CONFLICT", "O registro mudou ao mesmo tempo. Atualize e tente de novo.", req);
     }
 
     @ExceptionHandler(UnauthorizedException.class)
