@@ -15,6 +15,7 @@ import com.miniloja.modules.product.dto.ProductRequest;
 import com.miniloja.modules.product.dto.ProductResponse;
 import com.miniloja.modules.product.mapper.ProductMapper;
 import com.miniloja.shared.exception.BusinessException;
+import com.miniloja.shared.exception.ConflictException;
 import com.miniloja.shared.exception.NotFoundException;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -111,8 +112,18 @@ class ProductServiceTest {
         assertThat(ProductService.toSort("qualquer-coisa").getOrderFor("createdAt")).isNotNull();
     }
 
+    @Test
+    void editarComEstoqueDesatualizadoEhConflito() {
+        Product p = new Product("P", null, new BigDecimal("10.00"), null, 9, null, new Category("Cat"));
+        when(productRepository.findWithCategoryById(7L)).thenReturn(Optional.of(p));
+        ProductRequest stale = new ProductRequest("P", null, new BigDecimal("10.00"), null, 10, null, 1L, null, 10);
+
+        assertThatThrownBy(() -> service.update(7L, stale)).isInstanceOf(ConflictException.class);
+        assertThat(p.getStock()).isEqualTo(9);
+    }
+
     private ProductRequest request(String price, String originalPrice) {
         return new ProductRequest("Produto", "desc", new BigDecimal(price),
-                originalPrice == null ? null : new BigDecimal(originalPrice), 10, null, 1L, null);
+                originalPrice == null ? null : new BigDecimal(originalPrice), 10, null, 1L, null, null);
     }
 }

@@ -10,6 +10,7 @@ import com.miniloja.modules.product.dto.ProductRequest;
 import com.miniloja.modules.product.dto.ProductResponse;
 import com.miniloja.modules.product.mapper.ProductMapper;
 import com.miniloja.shared.exception.BusinessException;
+import com.miniloja.shared.exception.ConflictException;
 import com.miniloja.shared.exception.NotFoundException;
 import com.miniloja.shared.web.PageResponse;
 import com.miniloja.shared.web.Pagination;
@@ -120,7 +121,11 @@ public class ProductService {
     @Transactional
     public ProductResponse update(Long id, ProductRequest req) {
         validatePrices(req);
+        productRepository.lockById(id);
         Product product = findOrThrow(id);
+        if (req.previousStock() != null && req.previousStock() != product.getStock()) {
+            throw new ConflictException("O estoque mudou enquanto você editava. Recarregue a página.");
+        }
         productMapper.updateEntity(product, req, findCategory(req.categoryId()));
         return productMapper.toResponse(product);
     }

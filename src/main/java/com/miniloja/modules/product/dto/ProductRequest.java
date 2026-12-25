@@ -33,6 +33,9 @@ public record ProductRequest(
         @NotNull(message = "Categoria é obrigatória")
         Long categoryId,
 
-        Boolean active
+        Boolean active,
+
+        /** Só na edição: estoque que a tela do admin carregou. */
+        Integer previousStock
 ) {
 }
