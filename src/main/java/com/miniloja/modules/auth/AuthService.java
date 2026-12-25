@@ -7,12 +7,16 @@ import com.miniloja.modules.auth.dto.LoginRequest;
 import com.miniloja.modules.auth.dto.RegisterRequest;
 import com.miniloja.modules.auth.security.GoogleTokenVerifier;
 import com.miniloja.modules.auth.security.JwtService;
+import com.miniloja.modules.auth.security.RateLimiter;
 import com.miniloja.shared.exception.ConflictException;
+import com.miniloja.shared.exception.TooManyRequestsException;
 import com.miniloja.shared.exception.UnauthorizedException;
 import com.miniloja.modules.user.domain.Role;
 import com.miniloja.modules.user.domain.User;
 import com.miniloja.modules.user.domain.UserRepository;
 import com.miniloja.modules.user.mapper.UserMapper;
+import java.time.Clock;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +33,12 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserMapper userMapper;
     private final GoogleTokenVerifier googleTokenVerifier;
+
+    /**
+     * Segunda trava, além do limite por IP: 5 tentativas a cada 15 minutos por e-mail, contra ataque
+     * distribuído (muitos IPs, mesma conta). Em memória: vale para UMA instância da API.
+     */
+    private final RateLimiter loginLimiter = new RateLimiter(5, Duration.ofMinutes(15), Clock.systemUTC());
 
     /** Hash descartável, criado sob demanda (não é final, então fica fora do construtor do Lombok). */
     private volatile String dummyHash;
@@ -48,7 +58,12 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest req) {
-        Optional<User> found = userRepository.findByEmail(normalize(req.email()));
+        String email = normalize(req.email());
+        // conta antes de conferir a senha: pedidos simultâneos não passam do limite
+        if (!loginLimiter.tryAcquire(email)) {
+            throw new TooManyRequestsException("Muitas tentativas para esta conta. Espere 15 minutos.");
+        }
+        Optional<User> found = userRepository.findByEmail(email);
 
         // e-mail inexistente também paga o custo do BCrypt (hash falso): o tempo de resposta não revela quem tem conta
         String hash = found.map(User::getPasswordHash).orElseGet(this::dummyHash);
@@ -59,6 +74,7 @@ public class AuthService {
             throw new UnauthorizedException("E-mail ou senha inválidos");
         }
 
+        loginLimiter.reset(email);
         User user = found.get();
         if (passwordEncoder.upgradeEncoding(user.getPasswordHash())) {
             // hash antigo (custo menor): troca pelo atual aproveitando que a senha em texto está em mãos

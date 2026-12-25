@@ -16,6 +16,7 @@ import com.miniloja.modules.auth.security.GoogleTokenVerifier;
 import com.miniloja.modules.auth.security.JwtService;
 import com.miniloja.shared.address.AddressMapper;
 import com.miniloja.shared.exception.ConflictException;
+import com.miniloja.shared.exception.TooManyRequestsException;
 import com.miniloja.shared.exception.UnauthorizedException;
 import com.miniloja.modules.user.domain.Role;
 import com.miniloja.modules.user.domain.User;
@@ -84,6 +85,36 @@ class AuthServiceTest {
         assertThat(r.user().email()).isEqualTo("joao@email.com");
         assertThat(jwtService.validate(r.token()).id()).isEqualTo(7L);
         assertThat(jwtService.validate(r.token()).role()).isEqualTo(Role.USER);
+    }
+
+    @Test
+    void cincoSenhasErradasBloqueiamOEmailMesmoComSenhaCerta() {
+        User user = new User("João", "joao@email.com", encoder.encode("senha12345"), Role.USER);
+        setId(user, 7L);
+        when(userRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(user));
+
+        for (int i = 0; i < 5; i++) {
+            assertThatThrownBy(() -> service.login(new LoginRequest("joao@email.com", "errada")))
+                    .isInstanceOf(UnauthorizedException.class);
+        }
+
+        assertThatThrownBy(() -> service.login(new LoginRequest(" JOAO@email.com ", "senha12345")))
+                .isInstanceOf(TooManyRequestsException.class);
+    }
+
+    @Test
+    void loginCertoZeraOContadorDeTentativas() {
+        User user = new User("João", "joao@email.com", encoder.encode("senha12345"), Role.USER);
+        setId(user, 7L);
+        when(userRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(user));
+
+        for (int round = 0; round < 2; round++) {
+            for (int i = 0; i < 4; i++) {
+                assertThatThrownBy(() -> service.login(new LoginRequest("joao@email.com", "errada")))
+                        .isInstanceOf(UnauthorizedException.class);
+            }
+            assertThat(service.login(new LoginRequest("joao@email.com", "senha12345")).token()).isNotBlank();
+        }
     }
 
     private static void setId(User user, Long id) {
